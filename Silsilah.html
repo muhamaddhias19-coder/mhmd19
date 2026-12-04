@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silsilah — Web Simkuring</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      color: #f8fafc;
+      min-height: 100vh;
+      line-height: 1.75;
+      overflow-x: hidden;
+      position: relative;
+      background: transparent;
+    }
+
+    /* Background pemandangan alam senja + bukit + ombak */
+    .nature-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        radial-gradient(circle at 76% 24%, rgba(251, 146, 60, 0.38), transparent 34%),
+        radial-gradient(circle at 76% 24%, rgba(254, 240, 138, 0.25), transparent 16%),
+        radial-gradient(circle at 22% 20%, rgba(244, 114, 182, 0.16), transparent 42%),
+        linear-gradient(180deg, #0f172a 0%, #271936 36%, #5a2846 66%, #182538 100%);
+    }
+
+    .mountain-layer {
+      position: fixed;
+      left: -6%;
+      right: -6%;
+      bottom: 96px;
+      height: 170px;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 55% 85% at 20% 100%, #1b162d 68%, transparent 70%),
+        radial-gradient(ellipse 65% 95% at 58% 100%, #151226 68%, transparent 70%),
+        radial-gradient(ellipse 50% 75% at 88% 100%, #1d1832 68%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .ocean-wave {
+      position: fixed;
+      left: -8%;
+      right: -8%;
+      bottom: -18px;
+      height: 135px;
+      z-index: -1;
+      border-radius: 48% 52% 0 0 / 34px 26px 0 0;
+      background: linear-gradient(180deg, rgba(249, 115, 22, 0.22) 0%, rgba(12, 18, 32, 0.92) 48%, #070b14 100%);
+      animation: waveDrift 8s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .ocean-wave--second {
+      bottom: -36px;
+      height: 105px;
+      border-radius: 56% 44% 0 0 / 24px 36px 0 0;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.75) 0%, #05080f 100%);
+      animation: waveDriftReverse 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes waveDrift {
+      0% { transform: translateX(-1.5%) translateY(0); }
+      100% { transform: translateX(1.5%) translateY(-6px); }
+    }
+
+    @keyframes waveDriftReverse {
+      0% { transform: translateX(1.5%) translateY(0); }
+      100% { transform: translateX(-1.5%) translateY(-4px); }
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; transform: scale(0.97); }
+      50% { opacity: 0.95; transform: scale(1.04); }
+    }
+
+    /* Navbar */
+    .story-header {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .brand-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid #93c5fd;
+      background-color: #0f2544;
+      color: #ffffff;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+
+    .brand-logo small {
+      font-size: 0.58rem;
+      font-weight: 400;
+    }
+
+    .story-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .story-nav a {
+      color: #e5e7eb;
+      text-decoration: none;
+      font-size: 0.95rem;
+      padding-bottom: 3px;
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .story-nav a:hover,
+    .story-nav a.active {
+      color: #fdba74;
+      border-bottom-color: #fdba74;
+    }
+
+    /* Konten & jendela */
+    .story-main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 40px 24px 115px;
+    }
+
+    .story-top-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 32px;
+      margin-bottom: 32px;
+    }
+
+    .story-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 186, 116, 0.5);
+      background: rgba(15, 23, 42, 0.55);
+      color: #fed7aa;
+      font-family: Arial, sans-serif;
+      font-size: 0.78rem;
+      margin-bottom: 12px;
+    }
+
+    .story-top-grid h1 {
+      font-size: clamp(2.05rem, 4vw, 2.9rem);
+      color: #fde68a;
+      line-height: 1.18;
+      margin-bottom: 12px;
+    }
+
+    .story-lead {
+      color: #f1f5f9;
+      font-size: 1.05rem;
+      font-style: italic;
+    }
+
+    .visual-window {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 24px 20px;
+      border-radius: 96px 28px 96px 28px;
+      background: linear-gradient(155deg, rgba(15, 23, 42, 0.78), rgba(49, 24, 52, 0.72));
+      border: 1px solid rgba(253, 186, 116, 0.35);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(8px);
+    }
+
+    .visual-window::before {
+      content: "";
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      top: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 146, 60, 0.28), transparent 70%);
+      animation: pulseGlow 4.5s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    .visual-stage {
+      position: relative;
+      z-index: 1;
+      width: 156px;
+      height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      animation: floatGentle 4.2s ease-in-out infinite;
+    }
+
+    .photo-ring {
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, #fde68a, #fb923c, #93c5fd);
+    }
+
+    .photo-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 14%;
+      border-radius: 50%;
+    }
+
+    .window-title {
+      position: relative;
+      z-index: 1;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .window-subtitle {
+      position: relative;
+      z-index: 1;
+      font-family: Arial, sans-serif;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .story-window-panel {
+      position: relative;
+      padding: 32px 34px;
+      border-radius: 28px 68px 28px 68px;
+      background: linear-gradient(160deg, rgba(13, 19, 33, 0.8), rgba(29, 18, 38, 0.76));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.36);
+      backdrop-filter: blur(8px);
+    }
+
+    .story-window-panel p + p {
+      margin-top: 16px;
+    }
+
+    .story-window-panel p {
+      color: #e2e8f0;
+    }
+
+    .story-cards {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .mini-window {
+      padding: 20px;
+      border-radius: 22px 10px 22px 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(253, 186, 116, 0.22);
+    }
+
+    .mini-window h2 {
+      font-size: 1.08rem;
+      color: #fde68a;
+      margin-bottom: 8px;
+    }
+
+    .mini-window p {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    /* Tombol kembali kanan bawah */
+    .back-corner-btn {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fde68a, #fb923c);
+      color: #0f172a;
+      text-decoration: none;
+      font-family: Arial, sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .back-corner-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (max-width: 768px) {
+      .story-header {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .story-nav {
+        justify-content: center;
+        gap: 14px;
+      }
+
+      .story-top-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .story-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .story-window-panel {
+        padding: 24px 20px;
+        border-radius: 24px;
+      }
+
+      .visual-window {
+        border-radius: 36px;
+      }
+
+      .back-corner-btn {
+        right: 16px;
+        bottom: 16px;
+        padding: 10px 16px;
+        font-size: 0.84rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="nature-bg"></div>
+  <div class="mountain-layer"></div>
+  <div class="ocean-wave"></div>
+  <div class="ocean-wave ocean-wave--second"></div>
+
+  <header class="story-header">
+    <a href="index.html" class="brand-logo">
+      <span>MHMD</span>
+      <small>— 19 —</small>
+    </a>
+
+    <nav class="story-nav">
+      <a href="index.html">Beranda</a>
+      <a href="Indung-budak.html">Indung Budak</a>
+      <a href="Silsilah.html" class="active">Silsilah</a>
+      <a href="Kasibukan.html">Kasibukan</a>
+    </nav>
+  </header>
+
+  <main class="story-main">
+    <section class="story-top-grid">
+      <div>
+        <span class="story-badge">Bandung • Tegal • Solo</span>
+        <h1>Silsilah</h1>
+        <p class="story-lead">Lalakon hirup ti Bandung, pangalaman gawé di dunya tékstil, nepi ka ayeuna.</p>
+      </div>
+
+      <aside class="visual-window">
+        <div class="visual-stage">
+          <div class="photo-ring">
+            <img src="image/profile.jpg" alt="Foto profil halaman Silsilah">
+          </div>
+        </div>
+        <div class="window-title">MHMD 19</div>
+        <div class="window-subtitle">Jejak Perjalanan &amp; Pengalaman Kerja</div>
+      </aside>
+    </section>
+
+    <article class="story-window-panel">
+      <p>
+        Perjalanan ini terbentuk dari berbagai jejak: cerita dari Bandung, pengalaman kerja di
+        administrasi dan pengelolaan data, hingga terjun langsung di dunia tekstil serta penjualan
+        kain rol dan yard.
+      </p>
+      <p>
+        Pengalaman tersebut membentuk kebiasaan bekerja rapi, teliti pada angka dan catatan, serta
+        mendorong langkah untuk belajar merangkai tampilan web sendiri.
+      </p>
+
+      <div class="story-cards">
+        <div class="mini-window">
+          <h2>Jejak Kota</h2>
+          <p>Menyimpan cerita dan pengalaman dari Bandung, Tegal, hingga Solo.</p>
+        </div>
+        <div class="mini-window">
+          <h2>Tekstil &amp; Data</h2>
+          <p>Terbiasa mengurus pencatatan stok, transaksi, nota, dan ketertiban data.</p>
+        </div>
+        <div class="mini-window">
+          <h2>Langkah Kini</h2>
+          <p>Menyatukan ketelitian administrasi dengan pembuatan web yang sederhana.</p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <a href="index.html" class="back-corner-btn">← Kembali</a>
+</body>
+</html>
